@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danta AI — runs on your device</title>
+<meta name="description" content="Danta AI is a small language model that runs inside your browser. No server, no API key, nothing leaves your device.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Montserrat+Alternates:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A1B44;--royal:#0D3BFF;--sapphire:#2563FF;--aqua:#38BDF8;--mist:#EAF2FF;--base:#F3F7FF;--line:rgba(10,27,68,.14);--muted:#3D4E77}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font-family:Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid var(--line);background:#fff}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand img{height:34px;width:auto}
+.brand b{font-family:'Montserrat Alternates',sans-serif;font-size:20px;letter-spacing:.02em}
+.brand span{color:var(--royal)}
+header a.back{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--royal);text-decoration:none;border:1px solid var(--royal);padding:10px 14px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:900px;margin:0 auto;padding:40px 22px 80px}
+h1{font-family:'Montserrat Alternates',sans-serif;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.1;margin:0 0 10px}
+p.lead{color:var(--muted);max-width:60ch;margin:0 0 26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 14px 34px rgba(10,27,68,.07)}
+#log{min-height:240px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 12px}
+.msg{padding:12px 14px;border-radius:14px;font-size:14.5px;line-height:1.55;max-width:88%;white-space:pre-wrap}
+.me{align-self:flex-end;background:var(--royal);color:#fff}
+.bot{align-self:flex-start;background:var(--mist);color:var(--ink);border:1px solid rgba(13,59,255,.14)}
+form{display:flex;gap:10px;margin-top:6px}
+input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff;color:var(--ink)}
+input:focus{outline:3px solid rgba(13,59,255,.25);outline-offset:1px}
+button{min-height:48px;padding:0 20px;border:none;border-radius:12px;background:var(--royal);color:#fff;font-weight:700;letter-spacing:.06em;cursor:pointer}
+button[disabled]{opacity:.55;cursor:progress}
+.status{font-size:12px;letter-spacing:.12em;font-weight:700;color:var(--muted);margin:14px 0 0}
+.status b{color:var(--royal)}
+.note{font-size:12.5px;color:var(--muted);margin-top:18px;line-height:1.6}
+@media(max-width:560px){header{flex-direction:column;align-items:flex-start}}
+</style></head><body>
+<header>
+  <a class="brand" href="https://dantagroups.surge.sh"><img src="mark.png" alt="Danta Groups"><b>DANTA <span>AI</span></b></a>
+  <a class="back" href="https://dantagroups.surge.sh">BACK TO DANTA GROUPS</a>
+</header>
+<main>
+  <h1>A model that runs on your device.</h1>
+  <p class="lead">Danta AI is a small instruction-tuned language model loaded straight into your browser. No server, no API key, and nothing you type leaves this tab. First load downloads about 80 MB, after that it stays cached.</p>
+  <div class="card">
+    <div id="log"><div class="msg bot">Hello, I am Danta AI. Ask me something short, or try "explain what a BCI is".</div></div>
+    <form id="f"><input id="q" placeholder="Ask Danta AI..." autocomplete="off" maxlength="400"><button id="go" type="submit">ASK</button></form>
+    <p class="status" id="st">MODEL: <b>LOADING</b></p>
+  </div>
+  <p class="note">Small local models are honest about their limits: short answers are better than long ones. This page is a live demo of on-device inference, part of the Danta Groups ecosystem.</p>
+</main>
+<script>
+(function(){
+  var st=document.getElementById('st'), log=document.getElementById('log'),
+      f=document.getElementById('f'), q=document.getElementById('q'), go=document.getElementById('go');
+  function add(text,cls){var d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+  var KB=[
+   [/bci|brain computer|neurovision|eeg/i,"Danta Groups builds NeuroVision, a BCI smart glass: an EEG headset (ESP32-S3 with ADS1299) plus camera and LiDAR. It reads brain and visual signals and turns them into structured feedback for visually impaired users. V1 works, V2 moves toward optogenetics."],
+   [/sentinel|object detect|vision monitor/i,"Danta Sentinel is our edge vision product: an eight-class detector (person, stairs, door, pole, clothesline, bucket, chair, car) trained on our own bench and built to run on small devices."],
+   [/cad|model|3d/i,"Danta CAD turns a sentence into a real 3D model: it researches the object, builds geometry, runs a council review, and lets you export it."],
+   [/taskline|task|deadline/i,"Danta Taskline handles task assignment, deadlines and on-site completion, with visibility set per role."],
+   [/teardown/i,"Danta Teardown takes a product apart component by component so every board, model and material inside it can be studied."],
+   [/who|danta groups|about|founder/i,"Danta Groups is an innovation ecosystem: AI, robotics, CAD, 3D modeling, schooling, components and an experimental lab. The idea began with Yash Tripathi, and Bhuban Kumar Pradhan, Yash Tripathi and Raghav Misra built it together."],
+   [/hi|hello|hey/i,"Hello. I am Danta AI. Ask me about the Danta ecosystem, or anything short in general."]
+  ];
+  function kbAnswer(t){ for(var i=0;i<KB.length;i++){ if(KB[i][0].test(t)) return KB[i][1]; } return null; }
+  var pipe=null, loading=null, dead=false;
+  function loadModel(){
+    if(pipe) return Promise.resolve(pipe);
+    if(dead) return Promise.resolve(null);
+    if(loading) return loading;
+    st.innerHTML='MODEL: <b>DOWNLOADING</b> · about 80 MB, first time only';
+    loading=(async function(){
+      try{
+        var mod=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
+        mod.env.allowLocalModels=false;
+        var p=await mod.pipeline('text2text-generation','Xenova/LaMini-Flan-T5-77M',{dtype:'q8'});
+        st.innerHTML='MODEL: <b>READY</b> · runs locally';
+        return p;
+      }catch(e){
+        dead=true; st.innerHTML='MODEL: <b>UNAVAILABLE</b> · Danta answers still work';
+        return null;
+      }
+    })();
+    return loading;
+  }
+  f.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var text=q.value.trim(); if(!text) return;
+    add(text,'me'); q.value=''; go.disabled=true;
+    var t=add('thinking…','bot');
+    var direct=kbAnswer(text);
+    if(direct){ t.textContent=direct; go.disabled=false; return; }
+    var p=await loadModel();
+    if(!p){
+      t.textContent='This device could not load the 80 MB model. Questions about Danta Groups still answer instantly here; general questions need a browser with WASM or WebGPU and a little free storage.';
+      go.disabled=false; return;
+    }
+    try{
+      var out=await p(text,{max_new_tokens:160,temperature:.6,do_sample:true});
+      t.textContent=((out&&out[0]&&out[0].generated_text)||'').trim()||'(no answer)';
+    }catch(err){ t.textContent='That request failed: '+err.message; }
+    go.disabled=false;
+  });
+  setTimeout(loadModel, 2500);
+})();
+</script></body></html>
